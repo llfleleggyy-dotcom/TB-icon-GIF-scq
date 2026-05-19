@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>银发按钮与图标生成器 - 禾创好玩专属设计工具</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- High-reliability domestic Chinese CDNs to prevent sandboxed iframe loading blocks -->
+    <!-- html2canvas Library -->
+    <script src="https://npm.elemecdn.com/html2canvas@1.4.1/dist/html2canvas.min.js" crossorigin="anonymous"></script>
+    <!-- GIF encoder: gifenc.bundle.js (same folder as this HTML) -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Noto Serif SC', 'serif'],
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fffaf1',
+                            100: '#fdf2f2',
+                            500: '#d97706', // Warm Amber
+                            600: '#b45309',
+                            800: '#78350f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        /* Dynamic CSS Variables for Animation injection */
+        :root {
+            --anim-amp: 6px;
+            --anim-dur: 1.5s;
+            --anim-scale: 1.15;
+            --anim-deg: 10deg;
+        }
+
+        @keyframes dyn-bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(calc(-1 * var(--anim-amp))); }
+        }
+        @keyframes dyn-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(var(--anim-scale)); }
+        }
+        @keyframes dyn-swing {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(calc(-1 * var(--anim-deg))); }
+            75% { transform: rotate(var(--anim-deg)); }
+        }
+
+        .run-bounce { animation: dyn-bounce var(--anim-dur) infinite ease-in-out; }
+        .run-pulse { animation: dyn-pulse var(--anim-dur) infinite ease-in-out; }
+        .run-swing { animation: dyn-swing var(--anim-dur) infinite ease-in-out; }
+
+        /* Mathematical centering to prevent canvas baseline alignment bugs */
+        #live-icon-element {
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            line-height: 1 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+    </style>
+</head>
+<body class="bg-amber-50/20 font-sans min-h-screen flex flex-col">
+
+    <!-- Header Navigation -->
+    <header class="bg-white border-b border-amber-100 py-4 px-6 shrink-0 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md">
+                <i class="fa-solid fa-shapes text-lg"></i>
+            </div>
+            <div>
+                <h1 class="font-serif font-bold text-slate-800 text-lg">银发按钮与图标生成器</h1>
+                <p class="text-[10px] text-slate-400">“禾创好玩” 公路旅行高交互卡片、功能按钮、安全图标的高清原图与GIF动图生成</p>
+            </div>
+        </div>
+        <span class="bg-emerald-50 text-emerald-600 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span>物理像素级对齐就绪</span>
+        </span>
+    </header>
+
+    <!-- Main Workspace Layout -->
+    <main class="flex-grow flex flex-col lg:flex-row overflow-hidden h-[calc(100vh-73px)]">
+        
+        <!-- LEFT CONTROL PANEL (40%) -->
+        <section class="w-full lg:w-[40%] bg-white border-r border-amber-100 p-5 lg:p-6 overflow-y-auto no-scrollbar shrink-0 flex flex-col justify-between">
+            <div class="space-y-5">
+                
+                <!-- ✨ GEMINI AI INTUITIVE THEMING -->
+                <div class="bg-brand-50 p-4 rounded-xl border border-amber-200/60">
+                    <h3 class="font-serif font-bold text-brand-800 text-xs mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>✨ AI 智能按钮/图标设计创意</span>
+                    </h3>
+                    <p class="text-[10px] text-slate-500 leading-relaxed mb-3">
+                        输入您想要的组件意图（如：“微信群分享大按钮”、“显眼的安全救援医疗图标”），AI将自动为您匹配配色、图标和文案！
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="ai-btn-concept" type="text" placeholder="输入灵感，如：高雅喝茶会客标牌、呼叫顾问大按钮..." class="flex-grow bg-white border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:ring-1 focus:ring-brand-500">
+                        <button onclick="generateAIBtnDesign()" id="ai-btn" class="bg-brand-500 hover:bg-brand-600 text-white px-3.5 rounded-lg text-xs font-bold transition flex items-center gap-1 shrink-0">
+                            <i class="fa-solid fa-wand-magic"></i>
+                            <span>生成</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MANUAL CONFIGURATION FORM -->
+                <div class="space-y-4 text-xs">
+                    <h4 class="font-serif font-bold text-slate-800 text-sm border-l-4 border-brand-500 pl-2">手动组件参数微调</h4>
+                    
+                    <!-- Mode Choice -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-2">
+                        <label class="font-bold text-slate-700 block">1. 组件基本模式</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="switchMode('button')" id="m-btn-button" class="bg-brand-500 text-white p-2 rounded-lg font-bold transition text-center shadow-sm">
+                                <i class="fa-solid fa-rectangle-list mr-1"></i> 交互按钮模式
+                            </button>
+                            <button onclick="switchMode('icon')" id="m-btn-icon" class="bg-white text-slate-700 border border-gray-200 p-2 rounded-lg font-bold transition text-center hover:bg-slate-50">
+                                <i class="fa-solid fa-icons mr-1"></i> 纯图标/徽章模式
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Layout & Distance (Gap) Control -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-arrows-left-right mr-1"></i> 呼吸感布局与间距调节</h5>
+                        <div>
+                            <div class="flex justify-between text-gray-400 mb-1">
+                                <span>图标与文字的距离 (Gap)</span>
+                                <span id="val-gap" class="font-bold text-brand-600">10px</span>
+                            </div>
+                            <input id="cfg-gap" type="range" min="0" max="60" value="10" class="w-full accent-brand-500" oninput="renderLiveButton()">
+                        </div>
+                    </div>
+
+                    <!-- Icon Animation, Amplitude & Frequency -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-star-of-life mr-1"></i> 图标动画与细节参数控制</h5>
+                        <div>
+                            <label class="text-gray-400 block mb-1">图标核心动效样式</label>
+                            <select id="cfg-anim-style" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="renderLiveButton()">
+                                <option value="none" selected>无动效 (静态设计图)</option>
+                                <option value="bounce">轻柔跳动 (Bounce - 浮空跳跃)</option>
+                                <option value="pulse">顺畅呼吸 (Pulse - 规律缩放)</option>
+                                <option value="swing">慢速摇摆 (Swing - 左右晃动)</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                    <span>动效幅度 (Amp)</span>
+                                    <span id="val-amp" class="font-bold text-brand-600">6px</span>
+                                </div>
+                                <input id="cfg-anim-amp" type="range" min="2" max="25" value="6" class="w-full accent-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-[10px] text-gray-400 mb-1">
+                                    <span>周期频率 (Freq)</span>
+                                    <span id="val-freq" class="font-bold text-brand-600">1.5s</span>
+                                </div>
+                                <input id="cfg-anim-freq" type="range" min="5" max="40" value="15" class="w-full accent-brand-500" oninput="renderLiveButton()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Text Contents (Hidden in Icon Mode) -->
+                    <div id="text-inputs-block" class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-align-left mr-1"></i> 按钮文字内容</h5>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-gray-400 block mb-1">主标题 (Primary Text)</label>
+                                <input id="in-primary" type="text" value="我是老友领队" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">副标题/提示语 (Subtext)</label>
+                                <input id="in-secondary" type="text" value="我想带队组织老友" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Icon selection -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-magnifying-glass mr-1"></i> 选择图标形象</h5>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-gray-400 block mb-1">银发常用图标分类</label>
+                                <select id="in-icon-select" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="applySelectedIcon()">
+                                    <option value="fa-bullhorn">📢 领队小喇叭 (fa-bullhorn)</option>
+                                    <option value="fa-users">👥 岁月知音老友 (fa-users)</option>
+                                    <option value="fa-key">🔑 金色启动钥匙 (fa-key)</option>
+                                    <option value="fa-mug-hot">🍵 山水茶馆温茶 (fa-mug-hot)</option>
+                                    <option value="fa-camera">📸 慢生活留念相机 (fa-camera)</option>
+                                    <option value="fa-shield-halved">🛡️ 随车医生安全盾 (fa-shield-halved)</option>
+                                    <option value="fa-truck-ramp-box">🚌 低踏板安全房车 (fa-truck-ramp-box)</option>
+                                    <option value="fa-phone-volume">📞 一键咨询掌柜 (fa-phone-volume)</option>
+                                    <option value="fa-map-location-dot">🗺️ 精选慢自驾路线 (fa-map-location-dot)</option>
+                                    <option value="fa-flag">🚩 领队成团大旗 (fa-flag)</option>
+                                    <option value="fa-comment-dots">💬 微信老友畅聊 (fa-comment-dots)</option>
+                                    <option value="fa-house-chimney-medical">⚕️ 医疗救护应急 (fa-house-chimney-medical)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">自定义 FontAwesome 图标类</label>
+                                <input id="in-icon-raw" type="text" value="fa-bullhorn" class="w-full bg-white border border-gray-200 rounded-lg p-2 font-mono focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sizing controls -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-text-height mr-1"></i> 字号与图标大小</h5>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="text-[10px] text-gray-400 block mb-1">图标尺寸 (px)</label>
+                                <input id="size-ico-px" type="number" min="10" max="60" value="20" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 block mb-1">主标题字号 (px)</label>
+                                <input id="size-primary-px" type="number" min="8" max="40" value="13" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <label class="text-[10px] text-gray-400 block mb-1">副标题字号 (px)</label>
+                                <input id="size-secondary-px" type="number" min="6" max="30" value="9" class="w-full bg-white border border-gray-200 rounded-lg p-1.5 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Geometric dimensions and padding -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-maximize mr-1"></i> 长宽、圆角与边框</h5>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-gray-400 block mb-1">宽度 (Width - px)</label>
+                                <input id="size-w" type="number" value="160" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">高度 (Height - px)</label>
+                                <input id="size-h" type="number" value="70" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">圆角大小 (Border Radius)</label>
+                                <select id="size-r" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="renderLiveButton()">
+                                    <option value="rounded-none">无圆角 (直角)</option>
+                                    <option value="rounded-md">微圆角 (rounded-md)</option>
+                                    <option value="rounded-xl" selected>大圆角 (rounded-xl)</option>
+                                    <option value="rounded-2xl">豪华圆角 (rounded-2xl)</option>
+                                    <option value="rounded-3xl">胶囊形超大圆角 (rounded-3xl)</option>
+                                    <option value="rounded-full">纯圆形 (rounded-full)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">边框粗细 (Border Width)</label>
+                                <input id="size-bw" type="number" min="0" max="10" value="0" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" oninput="renderLiveButton()">
+                            </div>
+                        </div>
+                        
+                        <!-- ✨ NEWLY ADDED: Synchronized Vertical Offset Control (整体上下平移) -->
+                        <div class="pt-2 border-t border-gray-100">
+                            <div class="flex justify-between text-gray-400 mb-1">
+                                <span>内容整体上下移动 (Vertical Offset)</span>
+                                <span id="val-offset-y" class="font-bold text-brand-600">0px</span>
+                            </div>
+                            <input id="cfg-offset-y" type="range" min="-30" max="30" value="0" class="w-full accent-brand-500" oninput="renderLiveButton()">
+                        </div>
+                    </div>
+
+                    <!-- Colors -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-3">
+                        <h5 class="font-bold text-slate-700"><i class="fa-solid fa-droplet mr-1"></i> 色彩设定</h5>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="text-gray-400 block mb-1">背景色彩 (Background)</label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="col-bg" type="color" value="#d97706" class="w-6 h-6 rounded cursor-pointer border border-gray-200" oninput="renderLiveButton()">
+                                    <input id="txt-col-bg" type="text" value="#D97706" class="w-full border border-gray-200 rounded p-1 text-[10px] font-mono focus:outline-none" oninput="syncHexColor('bg')">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">文字色彩 (Text)</label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="col-txt" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border border-gray-200" oninput="renderLiveButton()">
+                                    <input id="txt-col-txt" type="text" value="#FFFFFF" class="w-full border border-gray-200 rounded p-1 text-[10px] font-mono focus:outline-none" oninput="syncHexColor('txt')">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">图标色彩 (Icon)</label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="col-ico" type="color" value="#ffffff" class="w-6 h-6 rounded cursor-pointer border border-gray-200" oninput="renderLiveButton()">
+                                    <input id="txt-col-ico" type="text" value="#FFFFFF" class="w-full border border-gray-200 rounded p-1 text-[10px] font-mono focus:outline-none" oninput="syncHexColor('ico')">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="text-gray-400 block mb-1">边框色彩 (Border)</label>
+                                <div class="flex gap-1.5 items-center">
+                                    <input id="col-border" type="color" value="#b45309" class="w-6 h-6 rounded cursor-pointer border border-gray-200" oninput="renderLiveButton()">
+                                    <input id="txt-col-border" type="text" value="#B45309" class="w-full border border-gray-200 rounded p-1 text-[10px] font-mono focus:outline-none" oninput="syncHexColor('border')">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shadow styles -->
+                    <div class="bg-slate-50/70 p-3.5 rounded-xl border border-gray-100 space-y-2">
+                        <label class="font-bold text-slate-700 block">立体浮雕阴影强弱</label>
+                        <select id="size-shadow" class="w-full bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:ring-1 focus:ring-brand-500" onchange="renderLiveButton()">
+                            <option value="shadow-none">无阴影 (平面卡片)</option>
+                            <option value="shadow-sm">弱阴影 (微立体)</option>
+                            <option value="shadow-md" selected>中度阴影 (最适合老年人触点暗示)</option>
+                            <option value="shadow-lg">强立体阴影 (高度浮雕效果)</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Export and Cut area -->
+            <div class="mt-4 pt-4 border-t border-amber-100 space-y-3 shrink-0">
+                <div id="ai-concept-note" class="text-[10px] bg-brand-50 text-brand-800 p-2.5 rounded-lg border border-amber-200/50 hidden">
+                    <strong>💡 AI 视觉设计思路：</strong>
+                    <span id="ai-concept-text"></span>
+                </div>
+                
+                <div class="flex justify-between items-center bg-slate-50 p-2 rounded-lg text-xs text-slate-600">
+                    <span class="font-medium"><i class="fa-solid fa-circle-half-stroke mr-1"></i> 导出背景：</span>
+                    <div class="flex gap-2">
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="radio" name="bg-type" value="trans" checked onchange="toggleCanvasBg('trans')" class="accent-brand-500">
+                            <span>透明(免抠图)</span>
+                        </label>
+                        <label class="flex items-center gap-1 cursor-pointer">
+                            <input type="radio" name="bg-type" value="cream" onchange="toggleCanvasBg('cream')" class="accent-brand-500">
+                            <span>经典奶茶色</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="exportBtnToPNG()" class="bg-slate-800 hover:bg-slate-900 text-white py-3.5 rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                        <i class="fa-regular fa-image text-sm"></i>
+                        <span>3x高清 PNG 📸</span>
+                    </button>
+                    <!-- GIF Looping Export Button -->
+                    <button onclick="exportLoopingGIF()" class="bg-brand-500 hover:bg-brand-600 text-white py-3.5 rounded-xl font-bold text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-film text-sm"></i>
+                        <span>一键导出 GIF 🎬</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RIGHT PREVIEW CANVAS (60%) -->
+        <section class="flex-grow bg-slate-100 p-4 lg:p-6 flex flex-col items-center justify-center relative overflow-hidden">
+            
+            <div class="absolute left-6 top-6 z-10 bg-black/50 backdrop-blur-sm text-white px-3 py-1.5 rounded-full text-[10px] flex items-center gap-1.5 shadow-sm">
+                <i class="fa-solid fa-arrows-to-eye animate-pulse"></i>
+                <span id="resolution-descriptor">画布规格: 160 × 70 px (虚线框内区域将被高保真输出)</span>
+            </div>
+
+            <!-- The wrapper container that html2canvas will target for cropping -->
+            <div id="render-wrap" class="p-6 bg-transparent border border-gray-200 rounded-3xl relative transition-all flex items-center justify-center">
+                
+                <!-- THE ACTUAL COMPONENT WE EXPORT (Default Button mode styling) -->
+                <div id="live-target-element" class="flex items-center justify-center transition-all duration-150 overflow-hidden" style="width: 160px; height: 70px; box-sizing: border-box;">
+                    <!-- ✨ NEWLY ADDED: Synchronized Inner Content Wrapper to allow pure vertical shifts -->
+                    <div id="live-content-wrapper" class="flex items-center justify-center w-full h-full transition-all duration-150" style="gap: inherit; flex-direction: inherit; padding: inherit;">
+                        <!-- Left side Icon wrapper -->
+                        <div id="icon-wrapper" class="flex items-center justify-center shrink-0">
+                            <i id="live-icon-element" class="fa-solid fa-bullhorn"></i>
+                        </div>
+                        <!-- Right side text block -->
+                        <div id="text-block" class="flex flex-col text-left justify-center">
+                            <span id="live-primary-text" class="font-bold whitespace-nowrap">我是老友领队</span>
+                            <span id="live-secondary-text" class="opacity-75 font-medium whitespace-nowrap">我想带队组织老友</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- CUSTOM POPUP NOTIFICATION MODAL -->
+    <div id="ui-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl transition transform scale-95 border border-amber-100">
+            <div class="bg-brand-50 p-4 border-b border-amber-200 flex justify-between items-center">
+                <h3 id="modal-title" class="font-serif font-bold text-brand-800 text-base">系统提示</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="p-5 text-slate-700 text-xs leading-relaxed">
+                <!-- Message injected dynamically -->
+            </div>
+            <div class="bg-gray-50 p-3 border-t border-gray-100 flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-brand-500 rounded-lg text-[10px] font-bold text-white active:scale-95 transition">知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Proven GIF encoder (gifenc, MIT) - keep gifenc.bundle.js in the same folder -->
+    <script src="gifenc.bundle.js"></script>
+
+    <!-- SCRIPT AND MODEL CONTROLLERS -->
+    <script>
+        // ==================== FONTAWESOME UNICODE MAP ====================
+        const FA_UNICODE = {
+            'fa-bullhorn': '', 'fa-users': '', 'fa-key': '',
+            'fa-mug-hot': '', 'fa-camera': '', 'fa-shield-halved': '',
+            'fa-truck-ramp-box': '', 'fa-phone-volume': '', 'fa-map-location-dot': '',
+            'fa-flag': '', 'fa-comment-dots': '', 'fa-house-chimney-medical': ''
+        };
+
+        // ==================== CANVAS ROUNDRECT POLYFILL ====================
+        function canvasRoundRect(ctx, x, y, w, h, r) {
+            if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+            r = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.arcTo(x + w, y, x + w, y + r, r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+            ctx.lineTo(x + r, y + h);
+            ctx.arcTo(x, y + h, x, y + h - r, r);
+            ctx.lineTo(x, y + r);
+            ctx.arcTo(x, y, x + r, y, r);
+            ctx.closePath();
+        }
+
+        // ==================== DIRECT CANVAS RENDERER (offline, no html2canvas needed) ====================
+        function RADIUS_PX(cls, w, h) {
+            const map = { 'rounded-none': 0, 'rounded-md': 6, 'rounded-xl': 12, 'rounded-2xl': 16, 'rounded-3xl': 24 };
+            if (cls === 'rounded-full') return Math.min(w, h) / 2;
+            return map[cls] !== undefined ? map[cls] : 12;
+        }
+
+        function getFAFont() {
+            // Try common FontAwesome font family names
+            const candidates = ['"Font Awesome 6 Free"', '"Font Awesome 5 Free"', 'FontAwesome', '"Font Awesome 6 Pro"'];
+            for (const c of candidates) {
+                if (document.fonts.check('16px ' + c)) return c;
+            }
+            return 'sans-serif';
+        }
+
+        function isExportTransparent() {
+            const checked = document.querySelector('input[name="bg-type"]:checked');
+            return !checked || checked.value === 'trans';
+        }
+
+        function readParams() {
+            return {
+                w: parseInt(document.getElementById('size-w').value) || 60,
+                h: parseInt(document.getElementById('size-h').value) || 60,
+                radiusClass: document.getElementById('size-r').value,
+                borderW: parseInt(document.getElementById('size-bw').value) || 0,
+                shadowClass: document.getElementById('size-shadow').value,
+                transparentExport: isExportTransparent(),
+                bg: document.getElementById('col-bg').value,
+                txt: document.getElementById('col-txt').value,
+                ico: document.getElementById('col-ico').value,
+                bdr: document.getElementById('col-border').value,
+                icoSize: parseInt(document.getElementById('size-ico-px').value) || 20,
+                priSize: parseInt(document.getElementById('size-primary-px').value) || 13,
+                secSize: parseInt(document.getElementById('size-secondary-px').value) || 9,
+                gap: parseInt(document.getElementById('cfg-gap').value) || 10,
+                offsetY: parseInt(document.getElementById('cfg-offset-y').value) || 0,
+                iconClass: document.getElementById('in-icon-raw').value,
+                primaryText: document.getElementById('in-primary').value,
+                secondaryText: document.getElementById('in-secondary').value
+            };
+        }
+
+        function renderToCanvas(params, animProgress, animStyle) {
+            const c = document.createElement('canvas');
+            c.width = params.w;
+            c.height = params.h;
+            const ctx = c.getContext('2d');
+
+            const r = RADIUS_PX(params.radiusClass, params.w, params.h);
+            const bw = params.borderW;
+
+            if (params.transparentExport) {
+                ctx.clearRect(0, 0, params.w, params.h);
+            } else {
+                ctx.fillStyle = params.bg;
+                ctx.fillRect(0, 0, params.w, params.h);
+            }
+
+            const bx = bw / 2, by = bw / 2, bwi = params.w - bw, bhi = params.h - bw;
+
+            // Shadow (skipped on transparent export — blur bleeds outside the shape)
+            let shadowBlur = 0;
+            if (!params.transparentExport) {
+                if (params.shadowClass === 'shadow-sm') shadowBlur = 4;
+                else if (params.shadowClass === 'shadow-md') shadowBlur = 8;
+                else if (params.shadowClass === 'shadow-lg') shadowBlur = 16;
+            }
+
+            if (shadowBlur > 0) {
+                ctx.save();
+                ctx.shadowColor = 'rgba(0,0,0,0.25)';
+                ctx.shadowBlur = shadowBlur;
+                ctx.shadowOffsetX = 0;
+                ctx.shadowOffsetY = 2;
+            }
+
+            // Background rounded rect
+            canvasRoundRect(ctx, bx, by, bwi, bhi, r);
+            ctx.fillStyle = params.bg;
+            ctx.fill();
+
+            if (shadowBlur > 0) ctx.restore();
+
+            // Border
+            if (bw > 0) {
+                canvasRoundRect(ctx, bx, by, bwi, bhi, r);
+                ctx.strokeStyle = params.bdr;
+                ctx.lineWidth = bw;
+                ctx.stroke();
+            }
+
+            // Clip to rounded rect for content
+            ctx.save();
+            canvasRoundRect(ctx, bx, by, bwi, bhi, r);
+            ctx.clip();
+
+            // Apply vertical offset
+            ctx.translate(0, params.offsetY);
+
+            const iconChar = FA_UNICODE[params.iconClass] || '';
+            const faFont = getFAFont();
+
+            // Animation transform for icon+text together
+            ctx.save();
+            if (animStyle && animProgress !== undefined) {
+                const pi = animProgress * Math.PI;
+                if (animStyle === 'bounce') {
+                    ctx.translate(0, Math.sin(pi) * -(parseInt(document.getElementById('cfg-anim-amp').value) || 6));
+                } else if (animStyle === 'pulse') {
+                    const amp = parseInt(document.getElementById('cfg-anim-amp').value) || 6;
+                    const s = 1 + Math.sin(pi) * (amp * 0.015);
+                    ctx.translate(params.w / 2, params.h / 2);
+                    ctx.scale(s, s);
+                    ctx.translate(-params.w / 2, -params.h / 2);
+                } else if (animStyle === 'swing') {
+                    const amp = parseInt(document.getElementById('cfg-anim-amp').value) || 6;
+                    ctx.translate(params.w / 2, params.h / 2);
+                    ctx.rotate(Math.sin(pi * 2) * amp * Math.PI / 180);
+                    ctx.translate(-params.w / 2, -params.h / 2);
+                }
+            }
+
+            if (currentMode === 'icon') {
+                ctx.font = `900 ${params.icoSize}px ${faFont}`;
+                ctx.fillStyle = params.ico;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(iconChar, params.w / 2, params.h / 2);
+            } else {
+                // Measure text widths
+                ctx.font = `bold ${params.priSize}px "Noto Sans SC", sans-serif`;
+                const priW = ctx.measureText(params.primaryText).width;
+                ctx.font = `${params.secSize}px "Noto Sans SC", sans-serif`;
+                const secW = ctx.measureText(params.secondaryText).width;
+                const textW = Math.max(priW, secW);
+                const totalW = params.icoSize + params.gap + textW;
+                const startX = Math.max(2, (params.w - totalW) / 2);
+
+                // Icon (Font Awesome solid requires weight 900)
+                ctx.font = `900 ${params.icoSize}px ${faFont}`;
+                ctx.fillStyle = params.ico;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(iconChar, startX + params.icoSize / 2, params.h / 2);
+
+                // Primary text
+                const textX = startX + params.icoSize + params.gap;
+                ctx.textAlign = 'left';
+                ctx.font = `bold ${params.priSize}px "Noto Sans SC", sans-serif`;
+                ctx.fillStyle = params.txt;
+                ctx.textBaseline = 'alphabetic';
+                const priY = params.h / 2 - (params.secSize > 0 ? 2 : 0);
+                ctx.fillText(params.primaryText, textX, priY);
+
+                // Secondary text
+                if (params.secondaryText) {
+                    ctx.font = `${params.secSize}px "Noto Sans SC", sans-serif`;
+                    ctx.fillStyle = params.txt;
+                    ctx.globalAlpha = 0.75;
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(params.secondaryText, textX, params.h / 2 + 2);
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            ctx.restore(); // animation transform
+            ctx.restore(); // clip
+
+            return c;
+        }
+
+        let currentMode = 'button'; // 'button' or 'icon'
+        const apiKey = ""; // Set blank, environment runtime automatically handles token injection
+
+        // Initialize and fire default render
+        window.onload = function() {
+            renderLiveButton();
+        };
+
+        // Switch modes with clean visual class changes
+        function switchMode(mode) {
+            currentMode = mode;
+            const btnButton = document.getElementById('m-btn-button');
+            const btnIcon = document.getElementById('m-btn-icon');
+            const textInputs = document.getElementById('text-inputs-block');
+
+            const widthInput = document.getElementById('size-w');
+            const heightInput = document.getElementById('size-h');
+            const radiusSelect = document.getElementById('size-r');
+
+            if (mode === 'button') {
+                btnButton.className = "bg-brand-500 text-white p-2 rounded-lg font-bold transition text-center shadow-sm";
+                btnIcon.className = "bg-white text-slate-700 border border-gray-200 p-2 rounded-lg font-bold transition text-center hover:bg-slate-50";
+                textInputs.classList.remove('hidden');
+
+                // Restore default button dimensions if not altered
+                widthInput.value = 160;
+                heightInput.value = 70;
+                radiusSelect.value = "rounded-xl";
+                
+                // Restore button font sizes
+                document.getElementById('size-ico-px').value = 20;
+                document.getElementById('size-primary-px').value = 13;
+                document.getElementById('size-secondary-px').value = 9;
+            } else {
+                btnButton.className = "bg-white text-slate-700 border border-gray-200 p-2 rounded-lg font-bold transition text-center hover:bg-slate-50";
+                btnIcon.className = "bg-brand-500 text-white p-2 rounded-lg font-bold transition text-center shadow-sm";
+                textInputs.classList.add('hidden');
+
+                // Square icon dimensions
+                widthInput.value = 60;
+                heightInput.value = 60;
+                radiusSelect.value = "rounded-full"; // Default circles look incredible as badges
+                
+                // Adjust for big icon-only badge
+                document.getElementById('size-ico-px').value = 28;
+            }
+
+            renderLiveButton();
+        }
+
+        // Apply dropdown selection helper to raw input
+        function applySelectedIcon() {
+            const selectVal = document.getElementById('in-icon-select').value;
+            document.getElementById('in-icon-raw').value = selectVal;
+            renderLiveButton();
+        }
+
+        // Live synchronizer between form UI state and preview container
+        function renderLiveButton() {
+            const target = document.getElementById('live-target-element');
+            const wrapper = document.getElementById('live-content-wrapper');
+            const iconEl = document.getElementById('live-icon-element');
+            const textBlock = document.getElementById('text-block');
+            
+            const width = parseInt(document.getElementById('size-w').value) || 60;
+            const height = parseInt(document.getElementById('size-h').value) || 60;
+            const radiusClass = document.getElementById('size-r').value;
+            const borderWidth = parseInt(document.getElementById('size-bw').value) || 0;
+            const shadowClass = document.getElementById('size-shadow').value;
+
+            const bgCol = document.getElementById('col-bg').value;
+            const txtCol = document.getElementById('col-txt').value;
+            const icoCol = document.getElementById('col-ico').value;
+            const bdrCol = document.getElementById('col-border').value;
+
+            // Get font size parameters from user inputs
+            const icoSize = parseInt(document.getElementById('size-ico-px').value) || 20;
+            const priSize = parseInt(document.getElementById('size-primary-px').value) || 13;
+            const secSize = parseInt(document.getElementById('size-secondary-px').value) || 9;
+
+            // Icon animation parameters from controls
+            const gap = parseInt(document.getElementById('cfg-gap').value) || 10;
+            const animStyle = document.getElementById('cfg-anim-style').value;
+            const animAmp = parseInt(document.getElementById('cfg-anim-amp').value) || 6;
+            const animFreq = parseInt(document.getElementById('cfg-anim-freq').value) || 15;
+
+            // ✨ NEWLY ADDED: Synchronized vertical offset calculation
+            const offsetY = parseInt(document.getElementById('cfg-offset-y').value) || 0;
+            document.getElementById('val-offset-y').innerText = `${offsetY}px`;
+            wrapper.style.transform = `translateY(${offsetY}px)`;
+
+            // Sync Hex text inputs
+            document.getElementById('txt-col-bg').value = bgCol.toUpperCase();
+            document.getElementById('txt-col-txt').value = txtCol.toUpperCase();
+            document.getElementById('txt-col-ico').value = icoCol.toUpperCase();
+            document.getElementById('txt-col-border').value = bdrCol.toUpperCase();
+
+            // Set size indicator in top corner
+            document.getElementById('resolution-descriptor').innerText = `画布规格: ${width} × ${height} px (虚线框内区域将被高保真输出)`;
+
+            // Update labels under sliders
+            document.getElementById('val-gap').innerText = `${gap}px`;
+            document.getElementById('val-amp').innerText = animStyle === 'pulse' ? `${100 + animAmp * 2}%` : `${animAmp}px`;
+            document.getElementById('val-freq').innerText = `${(animFreq / 10).toFixed(1)}s`;
+
+            // Inject custom CSS properties dynamically
+            document.documentElement.style.setProperty('--anim-amp', `${animAmp}px`);
+            document.documentElement.style.setProperty('--anim-dur', `${animFreq / 10}s`);
+            document.documentElement.style.setProperty('--anim-scale', (1 + animAmp * 0.015).toString());
+            document.documentElement.style.setProperty('--anim-deg', `${animAmp}deg`);
+
+            // Inject sizing & colors to outer card boundary
+            target.style.width = `${width}px`;
+            target.style.height = `${height}px`;
+            target.style.backgroundColor = bgCol;
+            target.style.borderColor = bdrCol;
+            target.style.borderWidth = `${borderWidth}px`;
+            target.className = `flex items-center justify-center transition-all duration-150 overflow-hidden ${radiusClass} ${shadowClass}`;
+
+            // Spacing belongs on the inner synchronizer wrapper
+            wrapper.style.gap = `${gap}px`;
+
+            // Handle Text fields in button mode
+            if (currentMode === 'button') {
+                textBlock.classList.remove('hidden');
+                
+                const pText = document.getElementById('in-primary').value;
+                const sText = document.getElementById('in-secondary').value;
+
+                const primaryTextEl = document.getElementById('live-primary-text');
+                primaryTextEl.innerText = pText;
+                primaryTextEl.style.color = txtCol;
+                primaryTextEl.style.fontSize = `${priSize}px`;
+
+                const liveSecondary = document.getElementById('live-secondary-text');
+                liveSecondary.innerText = sText;
+                liveSecondary.style.color = txtCol;
+                liveSecondary.style.fontSize = `${secSize}px`;
+
+                // Adjust layout: Center icon and text side-by-side inside wrapper
+                wrapper.style.flexDirection = "row";
+                wrapper.style.padding = "0px 14px";
+            } else {
+                // Pure Icon/Badge mode
+                textBlock.classList.add('hidden');
+                wrapper.style.flexDirection = "column";
+                wrapper.style.padding = "0px";
+            }
+
+            // Re-bind icon with custom animations & classes
+            iconEl.className = `fa-solid ${document.getElementById('in-icon-raw').value} flex items-center justify-center`;
+            if (animStyle !== 'none') {
+                iconEl.classList.add(`run-${animStyle}`);
+            }
+            iconEl.style.fontSize = `${icoSize}px`;
+            iconEl.style.color = icoCol;
+            iconEl.style.lineHeight = "1";
+        }
+
+        function syncHexColor(elementId) {
+            const hexText = document.getElementById(`txt-col-${elementId}`).value;
+            // Strict regex for valid Hex structures
+            if (/^#[0-9A-F]{6}$/i.test(hexText)) {
+                document.getElementById(`col-${elementId}`).value = hexText;
+                renderLiveButton();
+            }
+        }
+
+        // Toggle transparent cutout grid against classic design beige
+        function toggleCanvasBg(type) {
+            const wrapper = document.getElementById('render-wrap');
+            if (type === 'cream') {
+                wrapper.style.backgroundColor = '#fffaf1'; // Mini-program matching cream
+            } else {
+                wrapper.style.backgroundColor = 'transparent'; // Alpha cutout grid
+            }
+        }
+
+        // ==================== ✨ GEMINI MODEL COUPLING FOR BUTTON DESIGN ====================
+        async function generateAIBtnDesign() {
+            const concept = document.getElementById('ai-btn-concept').value.trim();
+            const btn = document.getElementById('ai-btn');
+
+            if (!concept) {
+                showModal("提示", "老哥老姐，请先输入您想要的交互设想（例如：亮眼的安全返回路线按钮、温和雅致的喝茶纯圆形小图标）。");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner animate-spin"></i> <span>设计中...</span>`;
+
+            // Prompt engineering optimized for generating balanced geometric UI elements with dynamic font sizes
+            const systemPrompt = `你是一个顶级的小程序设计师，专门研究中老年高对比度、大按钮、温气体贴的UI视觉规范。
+            请根据用户的创意诉求，生成一个完美的按钮/图标配色几何与字号参数。
+            必须直接返回符合以下结构的合法JSON字符串，不要包含任何markdown标记（如 \`\`\`json ），直接返回最纯粹的JSON字符串：
+            {
+              "mode": "根据创意类型，只能选择 'button' (按钮带文字) 或 'icon' (纯图标/徽章)",
+              "primaryText": "按钮主文字 (例如：呼叫老管家，如果是icon则填空)",
+              "secondaryText": "按钮副标题 (例如：老李24h在线，如果是icon则填空)",
+              "iconClass": "最契合该场景的FontAwesome图标类 (只能从：fa-bullhorn, fa-users, fa-key, fa-mug-hot, fa-camera, fa-shield-halved, fa-truck-ramp-box, fa-phone-volume, fa-map-location-dot, fa-flag, fa-comment-dots, fa-house-chimney-medical 中选择)",
+              "width": 数字 (如果是button建议在 140到220之间，如果是icon建议在 50到80之间),
+              "height": 数字 (如果是button建议在 60到80之间，如果是icon建议在 50到80之间),
+              "borderRadius": "圆角类名，从 'rounded-none', 'rounded-md', 'rounded-xl', 'rounded-2xl', 'rounded-3xl', 'rounded-full' 中选择",
+              "borderWidth": 数字 (边框粗细，一般在0到3之间),
+              "shadow": "立体阴影，从 'shadow-none', 'shadow-sm', 'shadow-md', 'shadow-lg' 中选择",
+              "bgColor": "十六进制背景色彩 (需温和、体面、有老年亲和力，如高级暗红、暖橙、翡翠绿、深蓝)",
+              "textColor": "十六进制文字色彩 (必须与背景色产生极高对比度，确保易读)",
+              "iconColor": "十六进制图标色彩 (必须与背景色产生极高对比度，建议亮黄色或白色)",
+              "borderColor": "十六进制边框色 (一般略深于背景色或纯白)",
+              "iconSize": 数字 (推荐图标字号，12至36之间),
+              "primaryFontSize": 数字 (推荐主标题字号，10至24之间),
+              "secondaryFontSize": 数字 (推荐副标题字号，8至16之间),
+              "designConcept": "一句话介绍这个按钮/图标的设计色彩与字号排版比例理念"
+            }`;
+
+            try {
+                const responseText = await callGeminiAPI(concept, systemPrompt);
+                const result = JSON.parse(responseText);
+
+                // Map results back to control DOM elements
+                document.getElementById('size-w').value = result.width;
+                document.getElementById('size-h').value = result.height;
+                document.getElementById('size-r').value = result.borderRadius;
+                document.getElementById('size-bw').value = result.borderWidth;
+                document.getElementById('size-shadow').value = result.shadow;
+
+                // Sync newly added font-size inputs
+                document.getElementById('size-ico-px').value = result.iconSize || 20;
+                document.getElementById('size-primary-px').value = result.primaryFontSize || 13;
+                document.getElementById('size-secondary-px').value = result.secondaryFontSize || 9;
+
+                document.getElementById('col-bg').value = result.bgColor;
+                document.getElementById('col-txt').value = result.textColor;
+                document.getElementById('col-ico').value = result.iconColor;
+                document.getElementById('col-border').value = result.borderColor;
+
+                document.getElementById('in-icon-raw').value = result.iconClass;
+                // Sync dropdown select if match found
+                document.getElementById('in-icon-select').value = result.iconClass;
+
+                // Reset offset to 0 during AI generation to safeguard layout
+                document.getElementById('cfg-offset-y').value = 0;
+
+                if (result.mode === 'button') {
+                    document.getElementById('in-primary').value = result.primaryText || "我是老友领队";
+                    document.getElementById('in-secondary').value = result.secondaryText || "我想带队组织老友";
+                }
+
+                // Apply modes & Redraw live preview
+                switchMode(result.mode);
+
+                // Show Concept notes
+                const noteBox = document.getElementById('ai-concept-note');
+                const noteText = document.getElementById('ai-concept-text');
+                noteText.innerText = result.designConcept;
+                noteBox.classList.remove('hidden');
+
+                showModal("✨ AI 设计推荐成功", "Gemini 大模型已自动为您生成最专业的中老年高对比度比例组件！");
+
+            } catch (error) {
+                console.error("AI Error:", error);
+                showModal("服务暂忙", "管家老李正在给房车除尘，您可以先手动微调滑块，一键同样能剪出完美的高质量大图！");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i class="fa-solid fa-wand-magic"></i> <span>生成</span>`;
+            }
+        }
+
+        async function callGeminiAPI(prompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] },
+                generationConfig: { responseMimeType: "application/json" }
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) throw new Error("API call error");
+            const data = await response.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text;
+        }
+
+        // ==================== EXPORT HIGH QUALITY RASTER FILE PNG ====================
+        function exportBtnToPNG() {
+            const params = readParams();
+            const scale = 3;
+
+            // Try direct canvas render first (works offline)
+            let canvas = renderToCanvas(params, 0, null);
+
+            // Create hi-res canvas
+            const hiRes = document.createElement('canvas');
+            hiRes.width = params.w * scale;
+            hiRes.height = params.h * scale;
+            const hctx = hiRes.getContext('2d');
+            hctx.scale(scale, scale);
+            hctx.drawImage(canvas, 0, 0);
+
+            const imgDataUrl = hiRes.toDataURL('image/png');
+            const fileSlug = currentMode === 'button' ? (document.getElementById('in-primary').value || 'button') : 'badge_icon';
+
+            const link = document.createElement('a');
+            link.href = imgDataUrl;
+            link.download = `hechuang_ui_${fileSlug}_3x.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showModal("高清按钮/图标切图导出成功", `无损大图（PNG，分辨率规格：${hiRes.width} × ${hiRes.height} px）已成功保存！Canvas离线渲染引擎已完美实现绝对中心对齐，内容平移参数已完美留存。`);
+        }
+
+        // ==================== ✨ GIF EXPORT LOGIC (Multi-frame capture) ====================
+        async function exportLoopingGIF() {
+            const animStyle = document.getElementById('cfg-anim-style').value;
+            if (animStyle === 'none') {
+                showModal("提示", "老哥，请先为图标选择一个灵动微动效样式，再尝试生成 GIF。");
+                return;
+            }
+
+            if (!window.GIFEnc) {
+                showModal("导出故障", "未加载 GIF 编码库（gifenc.bundle.js）。请确保该文件与 HTML 在同一文件夹后刷新页面。");
+                return;
+            }
+
+            const params = readParams();
+
+            showModal("正在录制组件 GIF", `
+                <div class="space-y-4 text-center">
+                    <div class="flex justify-center"><i class="fa-solid fa-spinner animate-spin text-brand-500 text-3xl"></i></div>
+                    <p class="font-bold text-xs text-slate-800">正在进行离线物理插值计算...</p>
+                    <p class="text-[10px] text-slate-500">为了确保动图绝对居中且循环顺滑，我们正在内存中捕获 14 帧多维运动轨迹，请稍候...</p>
+                </div>
+            `);
+
+            // Use requestAnimationFrame to let the modal render before heavy work
+            await new Promise(r => requestAnimationFrame(r));
+            await new Promise(r => setTimeout(r, 50));
+
+            try {
+                await document.fonts.ready;
+
+                const totalFrames = 14;
+                const framePixels = [];
+                const frameSize = params.w * params.h * 4;
+
+                for (let f = 0; f < totalFrames; f++) {
+                    const progress = f / (totalFrames - 1);
+                    const frameCanvas = renderToCanvas(params, progress, animStyle);
+                    const rgba = frameCanvas.getContext('2d').getImageData(0, 0, params.w, params.h).data;
+                    framePixels.push(new Uint8Array(rgba));
+                }
+
+                const combined = new Uint8Array(frameSize * totalFrames);
+                for (let f = 0; f < totalFrames; f++) {
+                    combined.set(framePixels[f], f * frameSize);
+                }
+
+                const transparentExport = params.transparentExport;
+                const quantFormat = transparentExport ? 'rgba4444' : 'rgb565';
+                const quantOpts = transparentExport
+                    ? { format: 'rgba4444', clearAlpha: true, clearAlphaThreshold: 128, clearAlphaColor: 0x00 }
+                    : { format: 'rgb565' };
+
+                const palette = GIFEnc.quantize(combined, 256, quantOpts);
+                let transparentIndex = -1;
+                if (transparentExport) {
+                    transparentIndex = palette.findIndex(c => c.length >= 4 && c[3] === 0);
+                    if (transparentIndex < 0) {
+                        transparentIndex = palette.findIndex(c => c[0] === 0 && c[1] === 0 && c[2] === 0);
+                    }
+                }
+
+                const gif = GIFEnc.GIFEncoder();
+
+                for (let f = 0; f < totalFrames; f++) {
+                    const indices = GIFEnc.applyPalette(framePixels[f], palette, quantFormat);
+                    const opts = { delay: 80 };
+                    if (f === 0) {
+                        opts.palette = palette;
+                        opts.repeat = 0;
+                    }
+                    if (transparentExport && transparentIndex >= 0) {
+                        opts.transparent = true;
+                        opts.transparentIndex = transparentIndex;
+                    }
+                    gif.writeFrame(indices, params.w, params.h, opts);
+                }
+                gif.finish();
+
+                const blob = new Blob([gif.bytes()], { type: 'image/gif' });
+                if (!blob || blob.size < 64) throw new Error('GIF encoding failed');
+
+                const url = URL.createObjectURL(blob);
+                const fileSlug = currentMode === 'button' ? (document.getElementById('in-primary').value || 'button') : 'badge_icon';
+
+                closeModal();
+
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `hechuang_ui_${fileSlug}_dynamic_loop.gif`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                // Revoke after a short delay to ensure download starts
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+                showModal("灵动 GIF 导出成功", "首尾完美无缝衔接的循环微动效组件已保存！纯Canvas离线渲染引擎驱动，整体上下平移偏移参数已同步保留，可直接应用！");
+            } catch (err) {
+                console.error('GIF export error:', err);
+                closeModal();
+                showModal("导出故障", "GIF转换引擎多维色彩压缩溢出，请重试。");
+            }
+        }
+
+        // Modal triggers (REPLACED ALL BROKEN CHROME ALERTS)
+        function showModal(title, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-body').innerHTML = typeof text === 'string' && text.includes('<div') ? text : `<p class="text-xs text-slate-600 leading-relaxed">${text}</p>`;
+            
+            const modal = document.getElementById('ui-modal');
+            modal.classList.remove('hidden');
+            modal.querySelector('.bg-white').classList.remove('scale-95');
+            modal.querySelector('.bg-white').classList.add('scale-100');
+        }
+
+        // Close Modal handler
+        function closeModal() {
+            const modal = document.getElementById('ui-modal');
+            modal.querySelector('.bg-white').classList.remove('scale-100');
+            modal.querySelector('.bg-white').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 100);
+        }
+    </script>
+</body>
+</html>
